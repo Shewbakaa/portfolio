@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import '../styles/ContactCluster.css';
 
 const CONTACTS = [
-  { label: 'GitHub', href: 'https://github.com/shivba28', icon: 'github', rot: -3, x: 0, y: 0 },
+  { label: 'GitHub', href: 'https://github.com/Shewbakaa', icon: 'github', rot: -3, x: 0, y: 0 },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/shivba-pawar', icon: 'linkedin', rot: 0, x: 105, y: 20 },
   { label: 'Email', href: 'mailto:shivba28@gmail.com', icon: 'email', rot: 4, x: 210, y: -6 },
 ];
