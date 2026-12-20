@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/portfolio/static/css/main.a308ac22.css",
-    "main.js": "/portfolio/static/js/main.be61aabf.js",
+    "main.css": "/portfolio/static/css/main.56c63664.css",
+    "main.js": "/portfolio/static/js/main.2ec9db51.js",
     "static/js/453.1407b060.chunk.js": "/portfolio/static/js/453.1407b060.chunk.js",
     "static/media/lofi-soul.mp3": "/portfolio/static/media/lofi-soul.c039f2eb48f00833c603.mp3",
     "static/media/about1.png": "/portfolio/static/media/about1.fafcf78c51836d281cb1.png",
@@ -14,12 +14,12 @@
     "static/media/bb8-4.mp3": "/portfolio/static/media/bb8-4.bf14813d9ed6f0f93163.mp3",
     "static/media/bb8-3.mp3": "/portfolio/static/media/bb8-3.e3025200004e886524e8.mp3",
     "index.html": "/portfolio/index.html",
-    "main.a308ac22.css.map": "/portfolio/static/css/main.a308ac22.css.map",
-    "main.be61aabf.js.map": "/portfolio/static/js/main.be61aabf.js.map",
+    "main.56c63664.css.map": "/portfolio/static/css/main.56c63664.css.map",
+    "main.2ec9db51.js.map": "/portfolio/static/js/main.2ec9db51.js.map",
     "453.1407b060.chunk.js.map": "/portfolio/static/js/453.1407b060.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.a308ac22.css",
-    "static/js/main.be61aabf.js"
+    "static/css/main.56c63664.css",
+    "static/js/main.2ec9db51.js"
   ]
 }
