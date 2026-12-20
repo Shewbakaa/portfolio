@@ -1,7 +1,7 @@
 /* Timeline as a framed detective corkboard: pinned polaroids joined by red yarn */
 
 .timeline-strip {
-  width: 1296px;
+  width: 1432px;
   height: 260px;
   color: var(--ink);
 }

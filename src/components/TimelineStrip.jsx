@@ -12,7 +12,18 @@ const TIMELINE_EVENTS = [
   { year: '2024', label: 'Joined GGUSD', where: 'web developer', type: 'work' },
   { year: '2025', label: 'Career Day', where: 'Clinton Elementary', type: 'life', icon: 'chalk' },
   { year: '2026', label: 'Joined Droplet', where: 'software engineer II', type: 'work' },
+  // Holiday-party ugly sweater contest: won 2024, 2025 and 2026
+  { year: '2024–26', label: 'Ugly Sweater ×3', where: 'three wins running', type: 'life', icon: 'sweater' },
 ];
+
+// Case-file span: a pin year is "2015" or a run like "2024–26"
+const yearSpan = (y) => {
+  const [, from, to] = y.match(/(\d{4})(?:–(\d{2}))?/);
+  return [Number(from), to ? Number(from.slice(0, 2) + to) : Number(from)];
+};
+const SPAN = TIMELINE_EVENTS.map((ev) => yearSpan(ev.year));
+const FIRST_YEAR = Math.min(...SPAN.map(([a]) => a));
+const LAST_YEAR = Math.max(...SPAN.map(([, b]) => b));
 
 // Board sits above the Now Playing / Currently Cooking cards (clear by ~24px)
 const TIMELINE_POS = { left: -620, top: -1100 };
@@ -27,6 +38,7 @@ const EVENT_POSITIONS = [
   { x: 930, y: 62, rot: 3 },
   { x: 1066, y: 32, rot: -3 },
   { x: 1202, y: 60, rot: 2 },
+  { x: 1338, y: 30, rot: -3 },
 ];
 
 const POLAROID_HALF_WIDTH = 65;
@@ -40,6 +52,18 @@ const Doodle = ({ type, icon }) => {
       <svg viewBox="0 0 40 40" aria-hidden="true">
         <circle cx="20" cy="18" r="12" className="is-fill" />
         <path d="M8 18 h24 M20 6 v24 M11.5 9.5 q5 8.5 0 17 M28.5 9.5 q-5 8.5 0 17 M14 36 h12" />
+      </svg>
+    );
+  }
+  if (icon === 'sweater') {
+    // A holiday sweater: long ribbed sleeves, a zigzag knit band, three dots for three wins
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M14 7 L6 10 L3 31 L8.5 32 L10.5 18 V34 H29.5 V18 L31.5 32 L37 31 L34 10 L26 7 Q20 11 14 7 Z" className="is-fill" />
+        <path d="M3.4 28 l5.6 1 M36.6 28 l-5.6 1 M10.5 30.5 h19 M10.5 21 l2.4 -3 2.4 3 2.4 -3 2.4 3 2.4 -3 2.4 3 2.4 -3 1.6 2" />
+        <circle cx="15.5" cy="25.5" r="1.3" className="is-ink" />
+        <circle cx="20" cy="25.5" r="1.3" className="is-ink" />
+        <circle cx="24.5" cy="25.5" r="1.3" className="is-ink" />
       </svg>
     );
   }
@@ -161,7 +185,7 @@ export const TimelineStrip = () => {
             <span className="timeline-casefile__head">CASE FILE</span>
             the life of S. Pawar
             <br />
-            {TIMELINE_EVENTS[0].year} → {TIMELINE_EVENTS[TIMELINE_EVENTS.length - 1].year}
+            {FIRST_YEAR} → {LAST_YEAR}
           </div>
 
           {/* Red yarn between the pins, sagging a little between each pair */}
