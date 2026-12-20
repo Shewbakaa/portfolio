@@ -1,7 +1,7 @@
 /* Timeline as a framed detective corkboard: pinned polaroids joined by red yarn */
 
 .timeline-strip {
-  width: 1160px;
+  width: 1296px;
   height: 260px;
   color: var(--ink);
 }
@@ -136,7 +136,7 @@
   --tn-photo: #1d9e75;
 }
 
-.timeline-note--project {
+.timeline-note--life {
   --tn-photo: #e0555a;
 }
 
@@ -173,7 +173,8 @@
 }
 
 .timeline-note__photo svg path,
-.timeline-note__photo svg rect {
+.timeline-note__photo svg rect,
+.timeline-note__photo svg circle {
   fill: none;
   stroke: #111;
   stroke-width: 1.8;
@@ -209,4 +210,17 @@
   line-height: 18px;
   text-align: center;
   color: #222;
+}
+
+/* Where it happened, typed small under the handwritten label */
+.timeline-note__where {
+  margin-top: 4px;
+  font-family: 'Special Elite', monospace;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  color: #6b6b6b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

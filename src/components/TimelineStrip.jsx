@@ -1,14 +1,17 @@
 import React, { useCallback, useRef, useState } from 'react';
 import '../styles/TimelineStrip.css';
 
+// Life highlights, oldest first. `where` is the small line under the label;
+// `icon` picks a doodle for life pins (school and work pins draw by type).
 const TIMELINE_EVENTS = [
-  { year: '2017', label: 'Started CS Degree', type: 'education' },
-  { year: '2021', label: 'First Internship', type: 'work' },
-  { year: '2021', label: 'Started Masters', type: 'education' },
-  { year: '2023', label: 'PropChain', type: 'project' },
-  { year: '2023', label: 'Graduated Masters', type: 'education' },
-  { year: '2024', label: 'Full Stack Role', type: 'work' },
-  { year: '2026', label: 'Meal Roulette', type: 'project' },
+  { year: '2015', label: 'Played Nationals', where: 'basketball · Shillong', type: 'life', icon: 'hoops' },
+  { year: '2017', label: 'Started B.Tech', where: 'KIT Kolhapur', type: 'education' },
+  { year: '2021', label: 'SWE Intern', where: 'Persistent Systems', type: 'work' },
+  { year: '2021', label: 'Started Masters', where: 'CSU Fullerton', type: 'education' },
+  { year: '2023', label: 'Graduated MS', where: 'CSU Fullerton', type: 'education' },
+  { year: '2024', label: 'Joined GGUSD', where: 'web developer', type: 'work' },
+  { year: '2025', label: 'Career Day', where: 'Clinton Elementary', type: 'life', icon: 'chalk' },
+  { year: '2026', label: 'Joined Droplet', where: 'software engineer II', type: 'work' },
 ];
 
 // Board sits above the Now Playing / Currently Cooking cards (clear by ~24px)
@@ -23,13 +26,32 @@ const EVENT_POSITIONS = [
   { x: 794, y: 30, rot: -2 },
   { x: 930, y: 62, rot: 3 },
   { x: 1066, y: 32, rot: -3 },
+  { x: 1202, y: 60, rot: 2 },
 ];
 
 const POLAROID_HALF_WIDTH = 65;
 const PIN_Y_OFFSET = 3;
 const YARN_SAG = 16;
 
-const Doodle = ({ type }) => {
+const Doodle = ({ type, icon }) => {
+  if (icon === 'hoops') {
+    // A basketball, mid-bounce over its shadow
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="18" r="12" className="is-fill" />
+        <path d="M8 18 h24 M20 6 v24 M11.5 9.5 q5 8.5 0 17 M28.5 9.5 q-5 8.5 0 17 M14 36 h12" />
+      </svg>
+    );
+  }
+  if (icon === 'chalk') {
+    // A classroom chalkboard on its easel, a star chalked on it
+    return (
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="6" y="7" width="28" height="19" rx="2" className="is-fill" />
+        <path d="M13 26 l-4 9 M27 26 l4 9 M20 26 v6 M20 11 l1.6 3.4 3.7 0.5 -2.7 2.6 0.7 3.7 -3.3 -1.8 -3.3 1.8 0.7 -3.7 -2.7 -2.6 3.7 -0.5 z" />
+      </svg>
+    );
+  }
   if (type === 'education') {
     return (
       <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -48,10 +70,10 @@ const Doodle = ({ type }) => {
       </svg>
     );
   }
+  // Any other life moment: a heart
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 6 a10 10 0 0 1 6 18 v4 h-12 v-4 a10 10 0 0 1 6 -18 z" className="is-fill" />
-      <path d="M15 32 h10 M16 35.5 h8 M20 24 v-6 l-3 -3 M20 18 l3 -3" />
+      <path d="M20 33 C8 25 5 18 8 13 c3 -5 9 -4 12 1 c3 -5 9 -6 12 -1 c3 5 0 12 -12 20 z" className="is-fill" />
     </svg>
   );
 };
@@ -137,9 +159,9 @@ export const TimelineStrip = () => {
           <div className="timeline-casefile" aria-hidden="true">
             <span className="timeline-pin" />
             <span className="timeline-casefile__head">CASE FILE</span>
-            the career of S. Pawar
+            the life of S. Pawar
             <br />
-            2017 → 2026
+            {TIMELINE_EVENTS[0].year} → {TIMELINE_EVENTS[TIMELINE_EVENTS.length - 1].year}
           </div>
 
           {/* Red yarn between the pins, sagging a little between each pair */}
@@ -174,10 +196,11 @@ export const TimelineStrip = () => {
               <div className="timeline-note__pop">
                 <span className="timeline-pin" aria-hidden="true" />
                 <div className="timeline-note__photo">
-                  <Doodle type={ev.type} />
+                  <Doodle type={ev.type} icon={ev.icon} />
                   <span className="timeline-note__year">{ev.year}</span>
                 </div>
                 <div className="timeline-note__label">{ev.label}</div>
+                {ev.where ? <div className="timeline-note__where">{ev.where}</div> : null}
               </div>
             </div>
           ))}

@@ -133,6 +133,37 @@
   color: #111;
 }
 
+/* The employer tag is a link: a small press-able button in the card's hard-shadow style */
+.about-tag--link {
+  background: #f5c842;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #111;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.about-tag--link:hover {
+  color: #111;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #111;
+}
+
+.about-tag--link:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #111;
+}
+
+.about-tag--link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-tag--link {
+    transition: none;
+  }
+}
+
 .about-learn-more {
   font-family: 'Caveat', cursive;
   font-size: 18px;

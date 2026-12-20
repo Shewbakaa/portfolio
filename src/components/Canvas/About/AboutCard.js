@@ -24,6 +24,8 @@ export const AboutCard = ({ handoffX = 0 }) => {
       inertia: false,
       cursor: 'grab',
       activeCursor: 'grabbing',
+      // Pressing the Droplet link or Learn More shouldn't start a drag
+      dragClickables: false,
       onPress() {
         gsap.to(el, {
           scale: 1.04,
@@ -77,8 +79,16 @@ export const AboutCard = ({ handoffX = 0 }) => {
                 .NET, React &amp; way too much coffee ☕
               </p>
               <div className="about-card-tags">
-                <span className="about-tag">Garden Grove USD</span>
-                <span className="about-tag">MS @ Westcliff</span>
+                <a
+                  className="about-tag about-tag--link"
+                  href="https://droplet.io"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Droplet.io (opens in a new tab)"
+                >
+                  Droplet.io ↗
+                </a>
+                <span className="about-tag">DBA @ Westcliff.edu</span>
               </div>
               <button
                 type="button"
