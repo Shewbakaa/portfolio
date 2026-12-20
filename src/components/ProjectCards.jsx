@@ -1,80 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
-import Lottie from 'lottie-react';
 import '../styles/ProjectCards.css';
 import { useIsInView } from '../hooks/useIsInView';
 import { SketchButton } from './SketchButton';
+import { HairlineFigure } from './hairline/HairlineFigure';
 import { makeWobble, seededRandom, sketchBox, sketchLine } from './sketch/sketchPaths';
 
 import projectsData from '../assets/json/projects.json';
-
-import pacmanWebm from '../assets/Videos/pacman.webm';
-import pacmanHevc from '../assets/Videos/pacman-hevc.mov';
 import { PROJECT_CARD_POSITIONS, PROJECT_STACKS } from './projectCardPositions';
-
-import bookRouletteImg from '../assets/Images/projects/bookRoulette.webp';
-import workoutBuddyImg from '../assets/Images/projects/workoutBuddy.webp';
-import localfixrImg from '../assets/Images/projects/localfixr.webp';
-import postcardMemoriesImg from '../assets/Images/projects/postcardMemories.webp';
-import pictureTrainImg from '../assets/Images/projects/pictureTrain.webp';
-import trafficSimul8rImg from '../assets/Images/projects/trafficSimul8r.webp';
-
-// Screenshot heroes for projects without a Lottie animation (`type: "image"`)
-const PROJECT_IMAGES = {
-  bookRoulette: bookRouletteImg,
-  workoutBuddy: workoutBuddyImg,
-  localfixr: localfixrImg,
-  postcardMemories: postcardMemoriesImg,
-  pictureTrain: pictureTrainImg,
-  trafficSimul8r: trafficSimul8rImg,
-};
 
 // Loaded as soon as the canvas mounts; everything else loads when its card gets near.
 const PRIORITY_IDS = [1, 18, 21];
-
-// Lottie JSON is only ever imported dynamically so each file is its own chunk.
-const LOTTIE_IMPORTERS = {
-  CCDP: () => import('../assets/Lottie/CCDP.json'),
-  ANS: () => import('../assets/Lottie/ANS.json'),
-  Valentine: () => import('../assets/Lottie/Valentine.json'),
-  Chatbot: () => import('../assets/Lottie/Chatbot.json'),
-  'Mini-projects': () => import('../assets/Lottie/Mini-projects.json'),
-  'video-game': () => import('../assets/Lottie/video-game.json'),
-  'PropChain-1': () => import('../assets/Lottie/PropChain-1.json'),
-  'PropChain-2': () => import('../assets/Lottie/PropChain-2.json'),
-  'Card-Heart': () => import('../assets/Lottie/Card-Heart.json'),
-  foodservices: () => import('../assets/Lottie/foodservices.json'),
-  rsvp: () => import('../assets/Lottie/rsvp.json'),
-  secretSanta: () => import('../assets/Lottie/secretSanta.json'),
-  umbracoBase: () => import('../assets/Lottie/umbracoBase.json'),
-  Voting: () => import('../assets/Lottie/Voting.json'),
-  mealRoulette: () => import('../assets/Lottie/mealRoulette.json'),
-};
-
-// Transparent video: HEVC+alpha for Safari, VP9+alpha WebM for everyone else.
-const VIDEO_SOURCES = {
-  pacman: [
-    // `video/quicktime` makes Chrome skip this (it can decode HEVC but not its alpha)
-    { src: pacmanHevc, type: 'video/quicktime; codecs="hvc1"' },
-    { src: pacmanWebm, type: 'video/webm' },
-  ],
-};
-
-const resolveProjects = (data) =>
-  data.map((p) => ({
-    ...p,
-    // Keep original JSON keys for stable DOM ids / manual overrides.
-    __assetKey:
-      p.type === 'video'
-        ? p.video
-        : p.type === 'image'
-          ? p.image
-          : p.type === 'lottie-prop'
-          ? p.animationData2 || p.animationData
-          : p.animationData,
-    ...(p.video && { videoSources: VIDEO_SOURCES[p.video] || [] }),
-  }));
 
 const toDomId = (s) =>
   String(s || '')
@@ -89,8 +26,9 @@ const parseDate = (d) => {
   return Number.isFinite(t) ? t : 0;
 };
 
+// Every project's `figure` names its Hairline figure and keys its manual position / DOM id.
 const getCardPos = (p, i) => {
-  const key = p?.__assetKey;
+  const key = p?.figure;
   const manual = key ? PROJECT_CARD_POSITIONS[key] : null;
   if (manual) return manual;
 
@@ -165,12 +103,8 @@ const ProjectCard = memo(function ProjectCard({ p, pos, pile, flipped, onToggleF
   const sketch = useCardSketch(p.id);
 
   // Latches true the first time the card is near (or immediately for priority
-  // cards) so assets stay loaded + mounted and never restart from frame 0.
+  // cards) so its figure loads once and stays mounted.
   const [activated, setActivated] = useState(() => PRIORITY_IDS.includes(p.id));
-  const [anims, setAnims] = useState(null);
-  const lottieRef = useRef(null);
-  const lottieRef2 = useRef(null);
-  const videoRef = useRef(null);
 
   useEffect(() => {
     const el = cardRef.current;
@@ -228,90 +162,14 @@ const ProjectCard = memo(function ProjectCard({ p, pos, pile, flipped, onToggleF
     if (isNear) setActivated(true);
   }, [isNear]);
 
-  // Fetch this card's Lottie chunk(s) once activated
-  useEffect(() => {
-    if (!activated || p.type === 'video' || p.type === 'image') return undefined;
-
-    const load = (key) => {
-      const importer = key && LOTTIE_IMPORTERS[key];
-      return importer ? importer().then((mod) => mod.default) : Promise.resolve(null);
-    };
-
-    let cancelled = false;
-    Promise.all([load(p.animationKey), load(p.animationKey2)])
-      .then(([primary, secondary]) => {
-        if (!cancelled) setAnims({ primary, secondary });
-      })
-      .catch((err) => console.error(`Failed to load animation for ${p.title}`, err));
-    return () => {
-      cancelled = true;
-    };
-  }, [activated, p.type, p.animationKey, p.animationKey2, p.title]);
-
-  // Play only while on screen; pause keeps the current frame so it resumes in place
-  // Play only while the front is on screen; pause keeps the frame so it resumes in place
-  useEffect(() => {
-    const shouldPlay = inView && !flipped && !buried;
-    [lottieRef.current, lottieRef2.current].forEach((anim) => {
-      if (!anim) return;
-      if (shouldPlay) anim.play();
-      else anim.pause();
-    });
-
-    const video = videoRef.current;
-    if (video) {
-      if (shouldPlay) video.play().catch(() => {});
-      else video.pause();
-    }
-  }, [inView, flipped, buried, anims, activated]);
-
-  const hero =
-    p.type === 'image' && activated && PROJECT_IMAGES[p.image] ? (
-      <img
-        className="project-card__img project-card__img--shot"
-        src={PROJECT_IMAGES[p.image]}
-        alt={`${p.title} screenshot`}
-        draggable={false}
-        decoding="async"
-      />
-    ) : p.type === 'video' && activated ? (
-      <video
-        ref={videoRef}
-        className="project-card__img"
-        aria-label={p.title}
-        muted
-        loop
-        playsInline
-        preload="auto"
-      >
-        {p.videoSources.map((s) => (
-          <source key={s.src} src={s.src} type={s.type} />
-        ))}
-      </video>
-    ) : anims?.primary ? (
-      p.type === 'lottie-prop' ? (
-        <div className="project-card__lottieStack" aria-hidden="true">
-          <Lottie lottieRef={lottieRef} animationData={anims.primary} loop autoplay={false} />
-          {anims.secondary ? (
-            <Lottie
-              lottieRef={lottieRef2}
-              className="project-card__lottieProp"
-              animationData={anims.secondary}
-              loop
-              autoplay={false}
-            />
-          ) : null}
-        </div>
-      ) : (
-        <div className="project-card__lottie" aria-hidden="true">
-          <Lottie lottieRef={lottieRef} animationData={anims.primary} loop autoplay={false} />
-        </div>
-      )
-    ) : (
-      <div className="lottie-placeholder" aria-hidden>
-        <span className="lottie-placeholder-shimmer" />
-      </div>
-    );
+  // The figure walks its own tour only while the front is on screen and on top
+  const hero = activated ? (
+    <HairlineFigure name={p.figure} play={inView && !flipped && !buried} />
+  ) : (
+    <div className="project-card__placeholder" aria-hidden="true">
+      <span className="project-card__placeholderShimmer" />
+    </div>
+  );
 
   const classes = [
     'project-card',
@@ -326,7 +184,7 @@ const ProjectCard = memo(function ProjectCard({ p, pos, pile, flipped, onToggleF
   return (
     <article
       ref={cardRef}
-      id={`project-card-${toDomId(p.__assetKey) || p.id}`}
+      id={`project-card-${toDomId(p.figure) || p.id}`}
       className={classes}
       style={{
         left,
@@ -476,10 +334,10 @@ export const ProjectCards = () => {
   const busyRef = useRef({});
   const rootRef = useRef(null);
 
-  const projects = useMemo(() => {
-    const resolved = resolveProjects(projectsData);
-    return [...resolved].sort((a, b) => parseDate(b.createdDate) - parseDate(a.createdDate));
-  }, []);
+  const projects = useMemo(
+    () => [...projectsData].sort((a, b) => parseDate(b.createdDate) - parseDate(a.createdDate)),
+    []
+  );
 
   // Newest project starts on top of each pile
   const stackMembers = useMemo(() => {

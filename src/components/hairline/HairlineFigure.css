@@ -1,0 +1,59 @@
+/* Host for one Hairline figure: fills its container, the stage keeps 5:4 */
+.hairline-figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* The kernel styles [data-hairline] with zero specificity, so these win.
+   The palette is the sketchbook's: paper plates, ink highlight, warm greys. */
+.hairline-figure__stage {
+  width: min(100%, 125cqh);
+  transform-origin: 50% 50%;
+  /* the card is draggable: a touch on the drawing shouldn't start a scroll */
+  touch-action: none;
+  --hairline-plate: #fdfcf6;
+  --hairline-hi: #111111;
+  --hairline-edge: #7c766b;
+  --hairline-mid: #b3ac9f;
+  --hairline-lo: #dbd4c6;
+  --hairline-stroke: 1;
+}
+
+.hairline-figure__read {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  color: #8a7a6a;
+  pointer-events: none;
+}
+
+.hairline-figure__placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(10, 10, 10, 0.06) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: hairline-shimmer 1.5s infinite;
+}
+
+@keyframes hairline-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hairline-figure__placeholder {
+    animation: none;
+  }
+}
