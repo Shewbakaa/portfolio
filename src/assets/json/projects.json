@@ -209,5 +209,15 @@
     "figure": "crossroads",
     "demo": "https://multi-intersection-traffic-simul8r.vercel.app/",
     "Desc": "A multi-intersection traffic simulator on Canvas. Signals run on a state machine with sensor-aware adaptive timing, protected left turns and pedestrian walk cycles, while cars queue, turn and spread across the grid. Crank density to High and watch the queue times spiral."
+  },
+  {
+    "id": 23,
+    "title": "Brutal Budget",
+    "note": "every penny, counted",
+    "createdDate": "2026-04-04",
+    "figure": "coins",
+    "demo": "https://apps.apple.com/us/app/brutal-budget/id6767965633",
+    "demoLabel": "App Store",
+    "Desc": "A free iPhone budget tracker that keeps every number on the device. No sign-up, no bank login, no servers. Log a purchase in seconds or let Apple Pay do it, set monthly limits, split trips and save toward goals. Built with React Native and Expo on an encrypted database."
   }
 ]

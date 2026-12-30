@@ -1,31 +1,20 @@
 import React, { useCallback, useRef, useState } from 'react';
 import './CookingCard.css';
 
-export const COOKING_PROJECTS = [
-  {
-    id: 'cooking-card',
-    basePos: { left: 400, top: -615 },
-    platform: 'REACT NATIVE · MOBILE',
-    platformColor: '#3BCEAC',
-    title: 'Budget Tracker',
-    subtitle: 'Personal finance app',
-    stack: [
-      { label: 'React Native', hot: true },
-      { label: 'Expo', hot: true },
-      { label: 'AsyncStorage', hot: false },
-      { label: 'TypeScript', hot: false },
-    ],
-    progress: 80,
-    startedDate: 'Apr 2026',
-    eta: 'under app store review™',
-    chefNote: 'first time with React Native, wish me luck',
-  },
-];
+// Where the card sits when nothing is cooking
+const EMPTY_POS = { left: 400, top: -615 };
 
-/** @deprecated Use COOKING_PROJECTS */
-export const COOKING = COOKING_PROJECTS[0];
+/**
+ * What is being built right now. Leave empty to show the "nothing cooking" card.
+ * Entry shape:
+ *   { id, basePos: { left, top }, platform, platformColor, title, subtitle, url?,
+ *     stack: [{ label, hot }], progress (0-100), startedDate, eta, chefNote }
+ */
+export const COOKING_PROJECTS = [];
 
+// `project` is null when nothing is cooking
 function CookingCardItem({ project }) {
+  const basePos = project?.basePos || EMPTY_POS;
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const dragRef = useRef({
     active: false,
@@ -67,8 +56,8 @@ function CookingCardItem({ project }) {
     dragRef.current.active = false;
   }, []);
 
-  const p = Math.min(100, Math.max(0, project.progress));
-  const titleEl = project.url ? (
+  const p = Math.min(100, Math.max(0, project?.progress || 0));
+  const titleEl = project?.url ? (
     <a
       className="cooking-card__title-link"
       href={project.url}
@@ -79,17 +68,17 @@ function CookingCardItem({ project }) {
       {project.title}
     </a>
   ) : (
-    project.title
+    project?.title
   );
 
   return (
     <div
-      id={project.id}
-      className="cooking-card"
+      id={project?.id || 'cooking-card'}
+      className={`cooking-card${project ? '' : ' cooking-card--empty'}`}
       style={{
         position: 'absolute',
-        left: project.basePos.left + drag.x,
-        top: project.basePos.top + drag.y,
+        left: basePos.left + drag.x,
+        top: basePos.top + drag.y,
       }}
       onMouseDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
@@ -97,7 +86,7 @@ function CookingCardItem({ project }) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      aria-label={`Currently cooking: ${project.title}`}
+      aria-label={`Currently cooking: ${project ? project.title : 'nothing'}`}
     >
       <div className="cooking-card__inner">
         <header className="cooking-card__header">
@@ -112,60 +101,69 @@ function CookingCardItem({ project }) {
           <span className="cooking-card__status-dot" aria-hidden="true" />
         </header>
 
-        <div className="cooking-card__body">
-          <span
-            className="cooking-card__platform"
-            style={{ backgroundColor: project.platformColor }}
-          >
-            {project.platform}
-          </span>
-          <h2 className="cooking-card__title">{titleEl}</h2>
-          <p className="cooking-card__subtitle">{project.subtitle}</p>
+        {project ? (
+          <>
+            <div className="cooking-card__body">
+              <span
+                className="cooking-card__platform"
+                style={{ backgroundColor: project.platformColor }}
+              >
+                {project.platform}
+              </span>
+              <h2 className="cooking-card__title">{titleEl}</h2>
+              <p className="cooking-card__subtitle">{project.subtitle}</p>
 
-          <section className="cooking-card__section cooking-card__section--ingredients">
-            <h3 className="cooking-card__section-label">INGREDIENTS</h3>
-            <ul className="cooking-card__tags">
-              {project.stack.map((item) => (
-                <li key={item.label}>
-                  <span
-                    className={`cooking-card__tag${item.hot ? ' cooking-card__tag--hot' : ''}`}
-                  >
-                    {item.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+              <section className="cooking-card__section cooking-card__section--ingredients">
+                <h3 className="cooking-card__section-label">INGREDIENTS</h3>
+                <ul className="cooking-card__tags">
+                  {project.stack.map((item) => (
+                    <li key={item.label}>
+                      <span
+                        className={`cooking-card__tag${item.hot ? ' cooking-card__tag--hot' : ''}`}
+                      >
+                        {item.label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
-          <section className="cooking-card__section cooking-card__section--progress">
-            <div className="cooking-card__progress-head">
-              <span className="cooking-card__progress-label">DONE</span>
-              <span className="cooking-card__progress-pct">{p}%</span>
+              <section className="cooking-card__section cooking-card__section--progress">
+                <div className="cooking-card__progress-head">
+                  <span className="cooking-card__progress-label">DONE</span>
+                  <span className="cooking-card__progress-pct">{p}%</span>
+                </div>
+                <div className="cooking-card__bar">
+                  <div className="cooking-card__fill" style={{ width: `${p}%` }}>
+                    <span className="cooking-card__fill-cursor" aria-hidden="true" />
+                  </div>
+                </div>
+                <div className="cooking-card__eta-row">
+                  <span>{project.startedDate}</span>
+                  <span>{project.eta}</span>
+                </div>
+              </section>
             </div>
-            <div className="cooking-card__bar">
-              <div className="cooking-card__fill" style={{ width: `${p}%` }}>
-                <span className="cooking-card__fill-cursor" aria-hidden="true" />
-              </div>
-            </div>
-            <div className="cooking-card__eta-row">
-              <span>{project.startedDate}</span>
-              <span>{project.eta}</span>
-            </div>
-          </section>
-        </div>
 
-        <footer className="cooking-card__footer">
-          <div className="cooking-card__footer-label">CHEF&apos;S NOTE</div>
-          <p className="cooking-card__footer-note">
-            <span className="cooking-card__quote" aria-hidden="true">
-              &ldquo;
-            </span>
-            {project.chefNote}
-            <span className="cooking-card__quote" aria-hidden="true">
-              &rdquo;
-            </span>
-          </p>
-        </footer>
+            <footer className="cooking-card__footer">
+              <div className="cooking-card__footer-label">CHEF&apos;S NOTE</div>
+              <p className="cooking-card__footer-note">
+                <span className="cooking-card__quote" aria-hidden="true">
+                  &ldquo;
+                </span>
+                {project.chefNote}
+                <span className="cooking-card__quote" aria-hidden="true">
+                  &rdquo;
+                </span>
+              </p>
+            </footer>
+          </>
+        ) : (
+          <div className="cooking-card__body">
+            <h2 className="cooking-card__title">Nothing</h2>
+            <p className="cooking-card__subtitle">Stove&apos;s currently empty.</p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -173,8 +171,10 @@ function CookingCardItem({ project }) {
 
 export const CookingCard = () => (
   <>
-    {COOKING_PROJECTS.map((project) => (
-      <CookingCardItem key={project.id} project={project} />
-    ))}
+    {COOKING_PROJECTS.length ? (
+      COOKING_PROJECTS.map((project) => <CookingCardItem key={project.id} project={project} />)
+    ) : (
+      <CookingCardItem project={null} />
+    )}
   </>
 );

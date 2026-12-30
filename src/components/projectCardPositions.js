@@ -16,9 +16,10 @@ export const PROJECT_CARD_POSITIONS = {
   lazysusan: { left: 1820, top: -520, rotate: -1.3 },
 
   // Row 2
-  tray: { left: 900, top: -30, rotate: 1.0 },
-  train: { left: 1260, top: 10, rotate: -1.2 },
-  maze: { left: 1620, top: -40, rotate: 1.4 },
+  coins: { left: 860, top: -30, rotate: 1.0 },
+  train: { left: 1200, top: 10, rotate: -1.2 },
+  maze: { left: 1540, top: -40, rotate: 1.4 },
+  tray: { left: 1880, top: 0, rotate: -1.0 },
 };
 
 /**

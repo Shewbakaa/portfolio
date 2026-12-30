@@ -234,7 +234,7 @@ const ProjectCard = memo(function ProjectCard({ p, pos, pile, flipped, onToggleF
                 <h3 className="project-card__backTitle">{p.title}</h3>
                 <p className="project-card__desc">{p.Desc}</p>
                 <div className="project-card__links">
-                  {/* Private repos have no `link`; unhosted ones have no `demo` */}
+                  {/* Private repos have no `link`; unhosted ones have no `demo`; `demoLabel` renames the demo button */}
                   {p.link ? (
                     <SketchButton
                       className="project-card__link"
@@ -247,11 +247,11 @@ const ProjectCard = memo(function ProjectCard({ p, pos, pile, flipped, onToggleF
                   {p.demo ? (
                     <SketchButton
                       className="project-card__link"
-                      label="Live ↗"
+                      label={p.demoLabel || 'Live ↗'}
                       href={p.demo}
                       seed={p.id * 31 + 2}
                       hatchColor="var(--teal)"
-                      ariaLabel={`${p.title} live demo`}
+                      ariaLabel={`${p.title} ${p.demoLabel ? `on the ${p.demoLabel}` : 'live demo'}`}
                     />
                   ) : null}
                   {!p.link && !p.demo && p.privateNote ? (

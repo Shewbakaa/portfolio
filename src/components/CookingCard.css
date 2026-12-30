@@ -285,3 +285,19 @@
   font-style: normal;
   opacity: 0.85;
 }
+
+/* ── Nothing cooking: burners off ── */
+.cooking-card--empty .cooking-card__flame {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.28);
+  animation: none;
+}
+
+.cooking-card--empty .cooking-card__status-dot {
+  background: transparent;
+  animation: none;
+}
+
+.cooking-card--empty .cooking-card__subtitle {
+  margin-bottom: 2px;
+}
